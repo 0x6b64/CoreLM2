@@ -41,13 +41,26 @@ fi
 # Step 1: record the host user's IDs, only if .env is missing or out of date.
 expected_env="HOST_UID=$(id -u)
 HOST_GID=$(id -g)"
+env_changed=false
 if [[ ! -f .env ]] || [[ "$(grep -E '^HOST_(UID|GID)=' .env)" != "$expected_env" ]]; then
   echo "==> Writing .env with your user and group IDs"
   printf '%s\n' "$expected_env" > .env
+  env_changed=true
 fi
 
-echo "==> Starting the dev container"
-docker compose up -d --build
+# Step 2: reuse the existing dev container when there is one. Only build and
+# create it when it doesn't exist yet, or when .env changed (the image bakes in
+# the user IDs). After editing the Dockerfile, run `docker compose up -d --build`.
+container_id="$(docker compose ps -a -q dev 2>/dev/null || true)"
+if [[ "$env_changed" == true || -z "$container_id" ]]; then
+  echo "==> Building and starting the dev container"
+  docker compose up -d --build
+elif [[ "$(docker inspect -f '{{.State.Running}}' "$container_id")" != "true" ]]; then
+  echo "==> Starting the existing dev container"
+  docker compose start dev
+else
+  echo "==> Using the running dev container"
+fi
 
 # Configure only when the build directory hasn't been set up yet; later builds
 # re-run CMake automatically when CMakeLists.txt changes.

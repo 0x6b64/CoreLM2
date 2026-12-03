@@ -195,8 +195,10 @@ From here on, **run every command from inside the `CoreLM` folder**.
 ./run.sh
 ```
 
-This one command does everything below. It creates `.env` (only when needed), starts the container,
-configures (only the first time), builds, and runs `hello`. You should see `Hello, World!` at the end.
+This one command does everything below. It creates `.env` (only when needed), reuses the dev
+container if it already exists (starting it if it's stopped, and building it only when it's missing or
+`.env` changed), configures (only the first time), builds, and runs `hello`. After editing the
+`Dockerfile`, run `docker compose up -d --build` yourself to rebuild the container. You should see `Hello, World!` at the end.
 
 ```sh
 ./run.sh release              # optimized build
