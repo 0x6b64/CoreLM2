@@ -1,0 +1,12 @@
+services:
+  dev:
+    build:
+      context: .
+      args:
+        USER_UID: ${HOST_UID:-1000}
+        USER_GID: ${HOST_GID:-1000}
+    image: corelm-dev
+    volumes:
+      - .:/workspace/CoreLM
+    working_dir: /workspace/CoreLM
+    command: sleep infinity
